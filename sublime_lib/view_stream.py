@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
-from io import SEEK_CUR, SEEK_END, SEEK_SET
-from typing import TYPE_CHECKING, Any, TextIO
+from io import SEEK_CUR, SEEK_END, SEEK_SET, TextIOBase
+from typing import TYPE_CHECKING, Any
 
 import sublime
 from sublime import Region
@@ -55,7 +55,7 @@ def guard_selection(vs: ViewStream) -> None:
         raise ValueError("The underlying view's selection is not empty.")
 
 
-class ViewStream(TextIO):
+class ViewStream(TextIOBase):
     """A :class:`~io.TextIOBase` encapsulating a :class:`~sublime.View` object.
 
     All public methods (except :meth:`flush`) require
