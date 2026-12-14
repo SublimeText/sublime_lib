@@ -130,6 +130,18 @@ class TestViewStream(DeferrableTestCase):
         self.assertEqual(text, "World")
         self.assertEqual(self.stream.tell(), 12)
 
+    def test_capabilities(self):
+        self.assertTrue(self.stream.readable())
+        self.assertTrue(self.stream.writable())
+        self.assertTrue(self.stream.seekable())
+
+    def test_writable_read_only(self):
+        self.stream.view.set_read_only(True)
+        self.assertFalse(self.stream.writable())
+
+        self.stream.force_writes = True
+        self.assertTrue(self.stream.writable())
+
     def test_write_read_only_failure(self):
         self.stream.view.set_read_only(True)
 
@@ -276,3 +288,6 @@ class TestViewStream(DeferrableTestCase):
         self.assertRaises(ValueError, self.stream.seek_end)
         self.assertRaises(ValueError, self.stream.tell)
         self.assertRaises(ValueError, self.stream.show_cursor)
+        self.assertRaises(ValueError, self.stream.readable)
+        self.assertRaises(ValueError, self.stream.writable)
+        self.assertRaises(ValueError, self.stream.seekable)

@@ -110,6 +110,24 @@ class ViewStream(_TextIOBase):
         return self.view.file_name() or self.view.name()
 
     @guard_validity
+    def readable(self) -> bool:
+        """Return ``True``. The stream can always be read from."""
+        return True
+
+    @guard_validity
+    def writable(self) -> bool:
+        """Return ``True`` if :meth:`write` will write to the view.
+
+        This is the case unless the view is read-only and `force_writes` is ``False``.
+        """
+        return self.force_writes or not self.view.is_read_only()
+
+    @guard_validity
+    def seekable(self) -> bool:
+        """Return ``True``. The stream supports random access."""
+        return True
+
+    @guard_validity
     @guard_selection
     def read(self, size: int | None = -1) -> str:
         """Read and return at most `size` characters from the stream as a single :class:`str`.
