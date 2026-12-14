@@ -11,6 +11,17 @@ from ._util.guard import define_guard
 
 if TYPE_CHECKING:
     from collections.abc import Generator
+    from typing import TextIO
+
+    # In typeshed, `TextIOBase` is not assignable to `TextIO`,
+    # and `TextIO` alone leaves its interface abstract.
+    # Type checkers therefore see both,
+    # while the runtime inherits only the actual `TextIOBase` implementation.
+    # The two disagree on some binary I/O details, which do not apply to text streams.
+    class _TextIOBase(TextIOBase, TextIO):  # pyright: ignore[reportIncompatibleMethodOverride, reportIncompatibleVariableOverride]
+        pass
+else:
+    _TextIOBase = TextIOBase
 
 
 @define_guard
@@ -55,7 +66,7 @@ def guard_selection(vs: ViewStream) -> None:
         raise ValueError("The underlying view's selection is not empty.")
 
 
-class ViewStream(TextIOBase):
+class ViewStream(_TextIOBase):
     """A :class:`~io.TextIOBase` encapsulating a :class:`~sublime.View` object.
 
     All public methods (except :meth:`flush`) require
@@ -115,7 +126,7 @@ class ViewStream(TextIOBase):
 
     @guard_validity
     @guard_selection
-    def readline(self, size: int | None = -1) -> str:
+    def readline(self, size: int | None = -1) -> str:  # type: ignore[override]
         """Read and return one line from the stream, to a maximum of `size` characters.
 
         If the stream is already at EOF, return an empty string.
