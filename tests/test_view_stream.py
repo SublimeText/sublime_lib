@@ -275,10 +275,19 @@ class TestViewStream(DeferrableTestCase):
         sel.add(sublime.Region(0, 1))
         self.assertRaises(ValueError, self.stream.write, "\n")
 
+    def test_closed(self):
+        self.assertFalse(self.stream.closed)
+
+        self.stream.close()
+        self.assertTrue(self.stream.closed)
+
     def test_validity_guard(self):
         self.view.set_scratch(True)
         self.view.close()
 
+        self.assertTrue(self.stream.closed)
+        self.assertRaises(ValueError, self.stream.writelines, ["\n"])
+        self.assertRaises(ValueError, iter, self.stream)
         self.assertRaises(ValueError, self.stream.read, None)
         self.assertRaises(ValueError, self.stream.readline)
         self.assertRaises(ValueError, self.stream.write, "\n")

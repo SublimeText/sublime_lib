@@ -109,6 +109,11 @@ class ViewStream(_TextIOBase):
         """Return file_name or name of associated :class:``sublime.View``"""
         return self.view.file_name() or self.view.name()
 
+    @property
+    def closed(self) -> bool:
+        """``True`` if the stream was closed or the underlying view is invalid."""
+        return super().closed or not self.view.is_valid()
+
     @guard_validity
     def readable(self) -> bool:
         """Return ``True``. The stream can always be read from."""
