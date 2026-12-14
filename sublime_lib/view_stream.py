@@ -83,10 +83,15 @@ class ViewStream(TextIOBase):
     def __init__(
         self, view: sublime.View, *, force_writes: bool = False, follow_cursor: bool = False
     ):
-        TextIO.__init__(self)
+        TextIOBase.__init__(self)
         self.view: sublime.View = view
         self.force_writes: bool = force_writes
         self.follow_cursor: bool = follow_cursor
+
+    @property
+    def name(self) -> str:
+        """Return file_name or name of associated :class:``sublime.View``"""
+        return self.view.file_name() or self.view.name()
 
     @guard_validity
     @guard_selection

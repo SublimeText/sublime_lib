@@ -26,6 +26,10 @@ class TestOutputPanel(TestCase):
             text
         )
 
+    def test_stream_name(self):
+        self.panel = OutputPanel.create(self.window, self.panel_name)
+        self.assertEqual(self.panel.name, self.panel_name)
+
     def test_stream_operations(self):
         self.panel = OutputPanel.create(self.window, self.panel_name)
 

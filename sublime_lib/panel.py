@@ -125,8 +125,6 @@ class OutputPanel(ViewStream, Panel):
         ViewStream.__init__(self, view, force_writes=force_writes, follow_cursor=follow_cursor)
         Panel.__init__(self, window, "output." + name)
 
-        self.name: str = name
-
     @property
     def full_name(self) -> str:
         """The output panel name, beginning with ``'output.'``.
@@ -135,6 +133,14 @@ class OutputPanel(ViewStream, Panel):
         while methods that work with any panels will use :attr:`full_name`.
         """
         return self.panel_name
+
+    @property
+    def name(self) -> str:
+        """The output panel name without ``'output.'``.
+
+        Note: Implements ``IO`` base class's ``name`` property.
+        """
+        return self.panel_name[len("output."):]
 
     def exists(self) -> bool:
         """Return ``True`` if the panel exists, or ``False`` otherwise.

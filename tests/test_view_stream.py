@@ -22,6 +22,11 @@ class TestViewStream(DeferrableTestCase):
             text
         )
 
+    def test_stream_name(self):
+        self.assertEqual(self.stream.name, "")
+        self.view.set_name("my_view_name")
+        self.assertEqual(self.stream.name, "my_view_name")
+
     def test_stream_operations(self):
         self.stream.write("Hello, ")
         self.stream.print("World!")
