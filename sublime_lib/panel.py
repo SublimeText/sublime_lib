@@ -145,7 +145,7 @@ class OutputPanel(ViewStream, Panel):
 
         Note: Implements ``IO`` base class's ``name`` property.
         """
-        return self.panel_name[len("output."):]
+        return self.panel_name[len("output.") :]
 
     def exists(self) -> bool:
         """Return ``True`` if the panel exists, or ``False`` otherwise.
