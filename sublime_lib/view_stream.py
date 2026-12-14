@@ -81,12 +81,17 @@ class ViewStream(TextIOBase):
     """
 
     def __init__(
-        self, view: sublime.View, *, force_writes: bool = False, follow_cursor: bool = False
+        self,
+        view: sublime.View,
+        *,
+        force_writes: bool = False,
+        follow_cursor: bool = False,
+        **kwargs: Any,
     ):
-        TextIOBase.__init__(self)
         self.view: sublime.View = view
         self.force_writes: bool = force_writes
         self.follow_cursor: bool = follow_cursor
+        super().__init__(**kwargs)
 
     @property
     def name(self) -> str:
