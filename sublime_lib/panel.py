@@ -33,6 +33,7 @@ class Panel:
     """
 
     def __init__(self, window: sublime.Window, panel_name: str):
+        super().__init__()
         self.window: sublime.Window = window
         self.panel_name: str = panel_name
 
