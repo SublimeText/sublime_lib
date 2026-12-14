@@ -11,6 +11,17 @@ from ._util.guard import define_guard
 
 if TYPE_CHECKING:
     from collections.abc import Generator
+    from typing import TextIO
+
+    # In typeshed, `TextIOBase` is not assignable to `TextIO`,
+    # and `TextIO` alone leaves its interface abstract.
+    # Type checkers therefore see both,
+    # while the runtime inherits only the actual `TextIOBase` implementation.
+    # The two disagree on some binary I/O details, which do not apply to text streams.
+    class _TextIOBase(TextIOBase, TextIO):  # pyright: ignore[reportIncompatibleMethodOverride, reportIncompatibleVariableOverride]
+        pass
+else:
+    _TextIOBase = TextIOBase
 
 
 @define_guard
@@ -55,7 +66,7 @@ def guard_selection(vs: ViewStream) -> None:
         raise ValueError("The underlying view's selection is not empty.")
 
 
-class ViewStream(TextIOBase):
+class ViewStream(_TextIOBase):
     """A :class:`~io.TextIOBase` encapsulating a :class:`~sublime.View` object.
 
     All public methods (except :meth:`flush`) require
@@ -81,17 +92,45 @@ class ViewStream(TextIOBase):
     """
 
     def __init__(
-        self, view: sublime.View, *, force_writes: bool = False, follow_cursor: bool = False
+        self,
+        view: sublime.View,
+        *,
+        force_writes: bool = False,
+        follow_cursor: bool = False,
+        **kwargs: Any,
     ):
-        TextIOBase.__init__(self)
         self.view: sublime.View = view
         self.force_writes: bool = force_writes
         self.follow_cursor: bool = follow_cursor
+        super().__init__(**kwargs)
 
     @property
     def name(self) -> str:
         """Return file_name or name of associated :class:``sublime.View``"""
         return self.view.file_name() or self.view.name()
+
+    @property
+    def closed(self) -> bool:
+        """``True`` if the stream was closed or the underlying view is invalid."""
+        return super().closed or not self.view.is_valid()
+
+    @guard_validity
+    def readable(self) -> bool:
+        """Return ``True``. The stream can always be read from."""
+        return True
+
+    @guard_validity
+    def writable(self) -> bool:
+        """Return ``True`` if :meth:`write` will write to the view.
+
+        This is the case unless the view is read-only and `force_writes` is ``False``.
+        """
+        return self.force_writes or not self.view.is_read_only()
+
+    @guard_validity
+    def seekable(self) -> bool:
+        """Return ``True``. The stream supports random access."""
+        return True
 
     @guard_validity
     @guard_selection
@@ -110,7 +149,7 @@ class ViewStream(TextIOBase):
 
     @guard_validity
     @guard_selection
-    def readline(self, size: int | None = -1) -> str:
+    def readline(self, size: int | None = -1) -> str:  # type: ignore[override]
         """Read and return one line from the stream, to a maximum of `size` characters.
 
         If the stream is already at EOF, return an empty string.

@@ -32,10 +32,10 @@ class Panel:
     .. versionadded:: 1.3
     """
 
-    def __init__(self, window: sublime.Window, panel_name: str):
-        super().__init__()
+    def __init__(self, window: sublime.Window, panel_name: str, **kwargs: Any):
         self.window: sublime.Window = window
         self.panel_name: str = panel_name
+        super().__init__(**kwargs)
 
         self._checkExists()
 
@@ -122,8 +122,13 @@ class OutputPanel(ViewStream, Panel):
         if view is None:
             raise ValueError(f'Output panel "{name}" does not exist.')
 
-        ViewStream.__init__(self, view, force_writes=force_writes, follow_cursor=follow_cursor)
-        Panel.__init__(self, window, "output." + name)
+        super().__init__(
+            view=view,
+            window=window,
+            panel_name="output." + name,
+            force_writes=force_writes,
+            follow_cursor=follow_cursor,
+        )
 
     @property
     def full_name(self) -> str:
@@ -140,7 +145,7 @@ class OutputPanel(ViewStream, Panel):
 
         Note: Implements ``IO`` base class's ``name`` property.
         """
-        return self.panel_name[len("output."):]
+        return self.panel_name[len("output.") :]
 
     def exists(self) -> bool:
         """Return ``True`` if the panel exists, or ``False`` otherwise.

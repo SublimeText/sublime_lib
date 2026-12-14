@@ -20,8 +20,8 @@ Settings dictionaries
 Output streams and panels
 -------------------------
 
-.. autoclass:: sublime_lib.ViewStream
-.. autoclass:: sublime_lib.Panel
+.. autoclass:: sublime_lib.ViewStream(view, *, force_writes=False, follow_cursor=False)
+.. autoclass:: sublime_lib.Panel(window, panel_name)
 .. autoclass:: sublime_lib.OutputPanel
 
 Resource paths
